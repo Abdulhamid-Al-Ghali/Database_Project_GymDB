@@ -4,7 +4,8 @@ GO
 -- =============================================
 -- ROLE 1: GymAdmin (full control over everything)
 -- =============================================
-CREATE ROLE GymAdmin;
+IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = 'GymAdmin' AND type = 'R')
+    CREATE ROLE GymAdmin;
 GO
 
 -- Tables
@@ -48,12 +49,13 @@ GO
 -- Manages members, subscriptions, payments.
 -- Cannot see trainer salaries or delete members.
 -- =============================================
-CREATE ROLE Receptionist;
+IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = 'Receptionist' AND type = 'R')
+    CREATE ROLE Receptionist;
 GO
 
 -- Tables
 GRANT SELECT, INSERT, UPDATE ON Members TO Receptionist;
-GRANT SELECT ON Trainers(TrainerID, TrainerName, Specialty) TO Receptionist;
+GRANT SELECT ON Trainers(TrainerID, FullName, Specialization, Phone) TO Receptionist;
 DENY SELECT ON Trainers(Salary) TO Receptionist;
 GRANT SELECT ON MemberTrainer TO Receptionist;
 GRANT SELECT, INSERT ON Subscriptions TO Receptionist;
@@ -92,7 +94,8 @@ GO
 -- active subscriptions. No salary, no payments,
 -- no write access.
 -- =============================================
-CREATE ROLE TrainerRole;
+IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = 'TrainerRole' AND type = 'R')
+    CREATE ROLE TrainerRole;
 GO
 
 -- Tables (read-only, no salary)
@@ -119,11 +122,12 @@ GO
 -- trainer, view own subscriptions and payments,
 -- read membership plans.
 -- =============================================
-CREATE ROLE MemberRole;
+IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = 'MemberRole' AND type = 'R')
+    CREATE ROLE MemberRole;
 GO
 
 -- Tables
-GRANT SELECT ON Trainers(TrainerID, TrainerName, Specialty) TO MemberRole;
+GRANT SELECT ON Trainers(TrainerID, FullName, Specialization, Phone) TO MemberRole;
 DENY SELECT ON Trainers(Salary) TO MemberRole;
 GRANT SELECT, INSERT, DELETE ON MemberTrainer TO MemberRole;
 GRANT SELECT ON MembershipPlans TO MemberRole;
