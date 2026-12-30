@@ -1,0 +1,5 @@
+CREATE DATABASE GymDB;
+GO
+
+USE GymDB;
+GO
