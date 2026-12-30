@@ -24,24 +24,24 @@ GRANT SELECT ON vw_TrainerMembers TO GymAdmin;
 GRANT SELECT ON vw_ActiveSubscriptions TO GymAdmin;
 
 -- All stored procedures
-GRANT EXECUTE ON sp_AddMember TO GymAdmin;
-GRANT EXECUTE ON sp_UpdateMember TO GymAdmin;
-GRANT EXECUTE ON sp_DeleteMember TO GymAdmin;
-GRANT EXECUTE ON sp_AddTrainer TO GymAdmin;
-GRANT EXECUTE ON sp_AddSubscription TO GymAdmin;
-GRANT EXECUTE ON sp_RenewSubscription TO GymAdmin;
-GRANT EXECUTE ON sp_RecordPayment TO GymAdmin;
-GRANT EXECUTE ON sp_AssignTrainer TO GymAdmin;
-GRANT EXECUTE ON sp_UnassignTrainer TO GymAdmin;
-GRANT EXECUTE ON sp_SearchTrainers TO GymAdmin;
-GRANT EXECUTE ON sp_GetMemberReport TO GymAdmin;
+GRANT EXECUTE ON dbo.sp_AddMember TO GymAdmin;
+GRANT EXECUTE ON dbo.sp_UpdateMember TO GymAdmin;
+GRANT EXECUTE ON dbo.sp_DeleteMember TO GymAdmin;
+GRANT EXECUTE ON dbo.sp_AddTrainer TO GymAdmin;
+GRANT EXECUTE ON dbo.sp_AddSubscription TO GymAdmin;
+GRANT EXECUTE ON dbo.sp_RenewSubscription TO GymAdmin;
+GRANT EXECUTE ON dbo.sp_RecordPayment TO GymAdmin;
+GRANT EXECUTE ON dbo.sp_AssignTrainer TO GymAdmin;
+GRANT EXECUTE ON dbo.sp_UnassignTrainer TO GymAdmin;
+GRANT EXECUTE ON dbo.sp_SearchTrainers TO GymAdmin;
+GRANT EXECUTE ON dbo.sp_GetMemberReport TO GymAdmin;
 
 -- All functions
-GRANT EXECUTE ON fn_IsSubscriptionActive TO GymAdmin;
-GRANT EXECUTE ON fn_GetRemainingDays TO GymAdmin;
-GRANT EXECUTE ON fn_GetTotalPayments TO GymAdmin;
-GRANT EXECUTE ON fn_GetTrainerMemberCount TO GymAdmin;
-GRANT EXECUTE ON fn_GetMonthlyRevenue TO GymAdmin;
+GRANT EXECUTE ON dbo.fn_IsSubscriptionActive TO GymAdmin;
+GRANT EXECUTE ON dbo.fn_GetRemainingDays TO GymAdmin;
+GRANT EXECUTE ON dbo.fn_GetTotalPayments TO GymAdmin;
+GRANT EXECUTE ON dbo.fn_GetTrainerMemberCount TO GymAdmin;
+GRANT EXECUTE ON dbo.fn_GetMonthlyRevenue TO GymAdmin;
 GO
 
 -- =============================================
@@ -55,7 +55,7 @@ GO
 
 -- Tables
 GRANT SELECT, INSERT, UPDATE ON Members TO Receptionist;
-GRANT SELECT ON Trainers(TrainerID, FullName, Specialization, Phone) TO Receptionist;
+GRANT SELECT ON Trainers(TrainerID, TrainerName, Specialty) TO Receptionist;
 DENY SELECT ON Trainers(Salary) TO Receptionist;
 GRANT SELECT ON MemberTrainer TO Receptionist;
 GRANT SELECT, INSERT ON Subscriptions TO Receptionist;
@@ -70,22 +70,22 @@ GRANT SELECT ON vw_TrainerMembers TO Receptionist;
 GRANT SELECT ON vw_ActiveSubscriptions TO Receptionist;
 
 -- Procedures (no sp_DeleteMember, no sp_AddTrainer)
-GRANT EXECUTE ON sp_AddMember TO Receptionist;
-GRANT EXECUTE ON sp_UpdateMember TO Receptionist;
-GRANT EXECUTE ON sp_AddSubscription TO Receptionist;
-GRANT EXECUTE ON sp_RenewSubscription TO Receptionist;
-GRANT EXECUTE ON sp_RecordPayment TO Receptionist;
-GRANT EXECUTE ON sp_AssignTrainer TO Receptionist;
-GRANT EXECUTE ON sp_UnassignTrainer TO Receptionist;
-GRANT EXECUTE ON sp_SearchTrainers TO Receptionist;
-GRANT EXECUTE ON sp_GetMemberReport TO Receptionist;
+GRANT EXECUTE ON dbo.sp_AddMember TO Receptionist;
+GRANT EXECUTE ON dbo.sp_UpdateMember TO Receptionist;
+GRANT EXECUTE ON dbo.sp_AddSubscription TO Receptionist;
+GRANT EXECUTE ON dbo.sp_RenewSubscription TO Receptionist;
+GRANT EXECUTE ON dbo.sp_RecordPayment TO Receptionist;
+GRANT EXECUTE ON dbo.sp_AssignTrainer TO Receptionist;
+GRANT EXECUTE ON dbo.sp_UnassignTrainer TO Receptionist;
+GRANT EXECUTE ON dbo.sp_SearchTrainers TO Receptionist;
+GRANT EXECUTE ON dbo.sp_GetMemberReport TO Receptionist;
 
 -- Functions
-GRANT EXECUTE ON fn_IsSubscriptionActive TO Receptionist;
-GRANT EXECUTE ON fn_GetRemainingDays TO Receptionist;
-GRANT EXECUTE ON fn_GetTotalPayments TO Receptionist;
-GRANT EXECUTE ON fn_GetTrainerMemberCount TO Receptionist;
-GRANT EXECUTE ON fn_GetMonthlyRevenue TO Receptionist;
+GRANT EXECUTE ON dbo.fn_IsSubscriptionActive TO Receptionist;
+GRANT EXECUTE ON dbo.fn_GetRemainingDays TO Receptionist;
+GRANT EXECUTE ON dbo.fn_GetTotalPayments TO Receptionist;
+GRANT EXECUTE ON dbo.fn_GetTrainerMemberCount TO Receptionist;
+GRANT EXECUTE ON dbo.fn_GetMonthlyRevenue TO Receptionist;
 GO
 
 -- =============================================
@@ -109,11 +109,11 @@ GRANT SELECT ON vw_TrainerMembers TO TrainerRole;
 GRANT SELECT ON vw_ActiveSubscriptions TO TrainerRole;
 
 -- Procedures (search and view only)
-GRANT EXECUTE ON sp_SearchTrainers TO TrainerRole;
+GRANT EXECUTE ON dbo.sp_SearchTrainers TO TrainerRole;
 
 -- Functions
-GRANT EXECUTE ON fn_GetTrainerMemberCount TO TrainerRole;
-GRANT EXECUTE ON fn_GetRemainingDays TO TrainerRole;
+GRANT EXECUTE ON dbo.fn_GetTrainerMemberCount TO TrainerRole;
+GRANT EXECUTE ON dbo.fn_GetRemainingDays TO TrainerRole;
 GO
 
 -- =============================================
@@ -127,7 +127,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = 'MemberRole' A
 GO
 
 -- Tables
-GRANT SELECT ON Trainers(TrainerID, FullName, Specialization, Phone) TO MemberRole;
+GRANT SELECT ON Trainers(TrainerID, TrainerName, Specialty) TO MemberRole;
 DENY SELECT ON Trainers(Salary) TO MemberRole;
 GRANT SELECT, INSERT, DELETE ON MemberTrainer TO MemberRole;
 GRANT SELECT ON MembershipPlans TO MemberRole;
@@ -140,11 +140,11 @@ GRANT SELECT ON vw_MemberPayments TO MemberRole;
 GRANT SELECT ON vw_ActiveSubscriptions TO MemberRole;
 
 -- Procedures
-GRANT EXECUTE ON sp_AssignTrainer TO MemberRole;
-GRANT EXECUTE ON sp_UnassignTrainer TO MemberRole;
-GRANT EXECUTE ON sp_SearchTrainers TO MemberRole;
+GRANT EXECUTE ON dbo.sp_AssignTrainer TO MemberRole;
+GRANT EXECUTE ON dbo.sp_UnassignTrainer TO MemberRole;
+GRANT EXECUTE ON dbo.sp_SearchTrainers TO MemberRole;
 
 -- Functions
-GRANT EXECUTE ON fn_GetRemainingDays TO MemberRole;
-GRANT EXECUTE ON fn_IsSubscriptionActive TO MemberRole;
+GRANT EXECUTE ON dbo.fn_GetRemainingDays TO MemberRole;
+GRANT EXECUTE ON dbo.fn_IsSubscriptionActive TO MemberRole;
 GO
