@@ -9,8 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         (int)$_POST['member_id'], $_POST['full_name'], $_POST['phone'], $_POST['join_date'], (float)$_POST['weight'], (float)$_POST['height']
     ]);
     if ($stmt === false) {
-        $errors = sqlsrv_errors();
-        $error = $errors[0]['message'] ?? 'Unknown error';
+        $error = getSqlError();
     } else {
         $success = "Member added successfully.";
     }
@@ -21,8 +20,7 @@ if (isset($_GET['delete']) && getUserRole() === 'GymAdmin') {
     $delID = (int)$_GET['delete'];
     $stmt = sqlsrv_query($conn, "EXEC dbo.sp_DeleteMember @MemberID=?", [$delID]);
     if ($stmt === false) {
-        $errors = sqlsrv_errors();
-        $error = $errors[0]['message'] ?? 'Unknown error';
+        $error = getSqlError();
     } else {
         $success = "Member deleted successfully.";
     }

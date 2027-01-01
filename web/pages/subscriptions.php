@@ -10,8 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             (int)$_POST['member_id'], (int)$_POST['plan_id'], $_POST['start_date']
         ]);
         if ($stmt === false) {
-            $errors = sqlsrv_errors();
-            $error = $errors[0]['message'] ?? 'Unknown error';
+            $error = getSqlError();
         } else {
             $success = "Subscription created successfully.";
         }
@@ -20,8 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             (int)$_POST['member_id'], (int)$_POST['plan_id'], $_POST['start_date']
         ]);
         if ($stmt === false) {
-            $errors = sqlsrv_errors();
-            $error = $errors[0]['message'] ?? 'Unknown error';
+            $error = getSqlError();
         } else {
             $success = "Subscription renewed successfully.";
         }

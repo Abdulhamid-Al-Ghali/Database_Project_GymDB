@@ -19,8 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $conn) {
         $nextID, (int)$_POST['member_id'], (float)$_POST['amount'], date('Y-m-d')
     ]);
     if ($stmt === false) {
-        $errors = sqlsrv_errors();
-        $error = $errors[0]['message'] ?? 'Unknown error';
+        $error = getSqlError();
     } else {
         $success = "Payment recorded successfully.";
     }

@@ -470,4 +470,15 @@ tbody tr:hover { background: var(--surface-alt); }
     table { font-size: 0.8rem; }
     thead th, tbody td { padding: 8px 10px; }
     .search-form { flex-direction: column; }
+    .quick-actions { flex-direction: column; }
+}
+
+/* --- Quick Actions --- */
+.quick-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.quick-actions .btn {
+    flex: 0 0 auto;
 }

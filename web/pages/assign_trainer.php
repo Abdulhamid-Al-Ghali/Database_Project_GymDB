@@ -14,9 +14,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $memberID, (int)$_POST['trainer_id']
         ]);
         if ($stmt === false) {
-            $errors = sqlsrv_errors();
-            $error = $errors[0]['message'] ?? 'Unknown error';
+            $error = getSqlError();
         } else {
+            // Consume any info messages from the SP so they don't leak into output
+            while (sqlsrv_next_result($stmt)) {}
             $success = "Trainer assigned successfully.";
         }
     } elseif ($_POST['action'] === 'unassign') {
@@ -25,9 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $memberID, (int)$_POST['trainer_id']
         ]);
         if ($stmt === false) {
-            $errors = sqlsrv_errors();
-            $error = $errors[0]['message'] ?? 'Unknown error';
+            $error = getSqlError();
         } else {
+            while (sqlsrv_next_result($stmt)) {}
             $success = "Trainer unassigned successfully.";
         }
     }

@@ -15,8 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id, $_POST['full_name'], $_POST['phone'], (float)$_POST['weight'], (float)$_POST['height']
     ]);
     if ($stmt === false) {
-        $errors = sqlsrv_errors();
-        $error = $errors[0]['message'] ?? 'Unknown error';
+        $error = getSqlError();
     } else {
         $success = "Member updated successfully.";
     }

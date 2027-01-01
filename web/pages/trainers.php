@@ -12,8 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         (int)$_POST['trainer_id'], $_POST['trainer_name'], $_POST['specialty'], (float)$_POST['salary']
     ]);
     if ($stmt === false) {
-        $errors = sqlsrv_errors();
-        $error = $errors[0]['message'] ?? 'Unknown error';
+        $error = getSqlError();
     } else {
         $success = "Trainer added successfully.";
     }

@@ -37,16 +37,6 @@ if (isset($_SESSION['user_role'])) {
                 <label>Password</label>
                 <input type="password" name="password" required placeholder="Enter your password">
             </div>
-            <div class="form-group">
-                <label>Login as</label>
-                <select name="role" required>
-                    <option value="">Select your role</option>
-                    <option value="GymAdmin">Admin</option>
-                    <option value="Receptionist">Receptionist</option>
-                    <option value="TrainerRole">Trainer</option>
-                    <option value="MemberRole">Member</option>
-                </select>
-            </div>
             <button type="submit" class="btn btn-primary">Log in</button>
         </form>
 

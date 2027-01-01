@@ -9,10 +9,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $username = trim($_POST['username'] ?? '');
 $password = $_POST['password'] ?? '';
-$role     = $_POST['role'] ?? '';
 
-if (empty($username) || empty($password) || empty($role)) {
-    header("Location: ../index.php?error=All fields are required");
+if (empty($username) || empty($password)) {
+    header("Location: ../index.php?error=Username and password are required");
     exit();
 }
 
@@ -22,9 +21,9 @@ if (!$conn) {
     exit();
 }
 
-// Look up the user in the Users table
-$sql = "SELECT UserID, Username, PasswordHash, FullName, Role, LinkedID FROM Users WHERE Username = ? AND Role = ?";
-$params = [$username, $role];
+// Look up the user in the Users table — role comes from DB, not from a form
+$sql = "SELECT UserID, Username, PasswordHash, FullName, Role, LinkedID FROM Users WHERE Username = ?";
+$params = [$username];
 $stmt = sqlsrv_query($conn, $sql, $params);
 
 if ($stmt === false) {
@@ -35,13 +34,13 @@ if ($stmt === false) {
 $user = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC);
 
 if (!$user) {
-    header("Location: ../index.php?error=Invalid username, password, or role");
+    header("Location: ../index.php?error=Invalid username or password");
     exit();
 }
 
 // Check password (plain text comparison for demo — use password_verify() in production)
 if ($user['PasswordHash'] !== $password) {
-    header("Location: ../index.php?error=Invalid username, password, or role");
+    header("Location: ../index.php?error=Invalid username or password");
     exit();
 }
 

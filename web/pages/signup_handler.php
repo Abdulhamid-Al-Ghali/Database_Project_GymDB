@@ -43,8 +43,7 @@ $params = [$username, $password, $fullname, $role];
 $stmt = sqlsrv_query($conn, $sql, $params);
 
 if ($stmt === false) {
-    $errors = sqlsrv_errors();
-    $msg = $errors[0]['message'] ?? 'Registration failed';
+    $msg = getSqlError();
     header("Location: signup.php?error=" . urlencode($msg));
     exit();
 }

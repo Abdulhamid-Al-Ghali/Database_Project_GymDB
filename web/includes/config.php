@@ -25,4 +25,20 @@ function getConnection() {
     global $conn;
     return $conn;
 }
+
+// Clean SQL Server error messages — strips the ODBC driver prefix
+function cleanSqlError($msg) {
+    // Remove [Microsoft][ODBC Driver 17 for SQL Server][SQL Server] prefix
+    $msg = preg_replace('/\[Microsoft\]\[.*?\]\[SQL Server\]/', '', $msg);
+    return trim($msg);
+}
+
+// Get a clean error message from the last failed sqlsrv call
+function getSqlError() {
+    $errors = sqlsrv_errors(SQLSRV_ERR_ERRORS);
+    if ($errors) {
+        return cleanSqlError($errors[0]['message']);
+    }
+    return 'Unknown error';
+}
 ?>
