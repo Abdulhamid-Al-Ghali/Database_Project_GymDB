@@ -21,6 +21,11 @@ $countRow = sqlsrv_fetch_array($countStmt, SQLSRV_FETCH_ASSOC);
 $memberCount = $countRow['cnt'] ?? 0;
 ?>
 
+<div class="page-header">
+    <h1>My Members</h1>
+    <p>Members assigned to you</p>
+</div>
+
 <div class="card">
     <h2>My Assigned Members <span class="badge badge-info"><?= $memberCount ?> total</span></h2>
     <table>
@@ -41,7 +46,7 @@ $memberCount = $countRow['cnt'] ?? 0;
                     <td><?= $row['MemberID'] ?></td>
                     <td><?= htmlspecialchars($row['FullName']) ?></td>
                     <td><?= htmlspecialchars($row['Phone']) ?></td>
-                    <td><?= $row['JoinDate']->format('Y-m-d') ?></td>
+                    <td><?= $row['JoinDate'] instanceof DateTime ? $row['JoinDate']->format('Y-m-d') : $row['JoinDate'] ?></td>
                     <td><?= $row['Weight'] ?> kg</td>
                     <td><?= $row['Height'] ?> m</td>
                 </tr>

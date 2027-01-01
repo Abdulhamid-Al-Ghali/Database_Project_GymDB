@@ -3,74 +3,69 @@ require_once '../includes/auth.php';
 requireLogin();
 $role = getUserRole();
 $name = getUserName();
+require_once '../includes/config.php';
+
+$conn = getConnection();
+
+// Fetch quick stats for admin/receptionist
+$totalMembers = $totalTrainers = $totalRevenue = null;
+if ($conn && in_array($role, ['GymAdmin', 'Receptionist'])) {
+    $res = sqlsrv_query($conn, "SELECT COUNT(*) AS cnt FROM Members");
+    if ($res) { $row = sqlsrv_fetch_array($res); $totalMembers = $row['cnt']; }
+
+    $res = sqlsrv_query($conn, "SELECT COUNT(*) AS cnt FROM Trainers");
+    if ($res) { $row = sqlsrv_fetch_array($res); $totalTrainers = $row['cnt']; }
+
+    $res = sqlsrv_query($conn, "SELECT ISNULL(SUM(Amount),0) AS total FROM Payments WHERE MONTH(PaymentDate)=MONTH(GETDATE()) AND YEAR(PaymentDate)=YEAR(GETDATE())");
+    if ($res) { $row = sqlsrv_fetch_array($res); $totalRevenue = $row['total']; }
+}
+
 require_once '../includes/header.php';
 ?>
 
+<div class="welcome-banner">
+    <h1>Welcome back, <?= htmlspecialchars($name) ?></h1>
+    <p>Iron Pulse Gym Management System</p>
+    <span class="role-badge"><?= htmlspecialchars($role) ?></span>
+</div>
+
+<?php if (in_array($role, ['GymAdmin', 'Receptionist'])): ?>
+<div class="stats-row">
+    <div class="stat-card">
+        <div class="stat-value"><?= $totalMembers ?? '—' ?></div>
+        <div class="stat-label">Total Members</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value"><?= $totalTrainers ?? '—' ?></div>
+        <div class="stat-label">Trainers</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">$<?= $totalRevenue !== null ? number_format($totalRevenue, 2) : '—' ?></div>
+        <div class="stat-label">Revenue This Month</div>
+    </div>
+</div>
+<?php endif; ?>
+
+<?php if ($role === 'GymAdmin'): ?>
 <div class="card">
-    <h2>Welcome, <?= htmlspecialchars($name) ?></h2>
-    <p>You are logged in as <strong><?= htmlspecialchars($role) ?></strong></p>
+    <h2>Admin Panel</h2>
+    <p>Use the navigation above to manage members, trainers, subscriptions, payments, and view reports.</p>
 </div>
-
-<div class="dashboard-grid">
-    <?php if (in_array($role, ['GymAdmin', 'Receptionist'])): ?>
-        <a href="members.php" class="dashboard-card">
-            <div class="card-icon">👥</div>
-            <h3>Members</h3>
-            <p>View, add, and manage members</p>
-        </a>
-    <?php endif; ?>
-
-    <a href="trainers.php" class="dashboard-card">
-        <div class="card-icon">🏋️</div>
-        <h3>Trainers</h3>
-        <p>Search and browse trainers</p>
-    </a>
-
-    <?php if (in_array($role, ['GymAdmin', 'Receptionist'])): ?>
-        <a href="subscriptions.php" class="dashboard-card">
-            <div class="card-icon">📋</div>
-            <h3>Subscriptions</h3>
-            <p>Create and renew subscriptions</p>
-        </a>
-
-        <a href="payments.php" class="dashboard-card">
-            <div class="card-icon">💳</div>
-            <h3>Payments</h3>
-            <p>Record and view payments</p>
-        </a>
-    <?php endif; ?>
-
-    <?php if (in_array($role, ['GymAdmin', 'Receptionist', 'MemberRole'])): ?>
-        <a href="assign_trainer.php" class="dashboard-card">
-            <div class="card-icon">🤝</div>
-            <h3>Assign Trainer</h3>
-            <p>Pick or change your trainer</p>
-        </a>
-    <?php endif; ?>
-
-    <?php if (in_array($role, ['GymAdmin', 'Receptionist'])): ?>
-        <a href="reports.php" class="dashboard-card">
-            <div class="card-icon">📊</div>
-            <h3>Reports</h3>
-            <p>Monthly revenue reports</p>
-        </a>
-    <?php endif; ?>
-
-    <?php if ($role === 'TrainerRole'): ?>
-        <a href="my_members.php" class="dashboard-card">
-            <div class="card-icon">📋</div>
-            <h3>My Members</h3>
-            <p>View your assigned members</p>
-        </a>
-    <?php endif; ?>
-
-    <?php if ($role === 'MemberRole'): ?>
-        <a href="my_profile.php" class="dashboard-card">
-            <div class="card-icon">👤</div>
-            <h3>My Profile</h3>
-            <p>View your subscriptions and payments</p>
-        </a>
-    <?php endif; ?>
+<?php elseif ($role === 'Receptionist'): ?>
+<div class="card">
+    <h2>Reception Desk</h2>
+    <p>Register new members, manage subscriptions, record payments, and assign trainers from the navigation.</p>
 </div>
+<?php elseif ($role === 'TrainerRole'): ?>
+<div class="card">
+    <h2>Trainer Dashboard</h2>
+    <p>View your assigned members and their details from <a href="my_members.php">My Members</a>.</p>
+</div>
+<?php elseif ($role === 'MemberRole'): ?>
+<div class="card">
+    <h2>Member Dashboard</h2>
+    <p>Check your subscription status, payment history, and assigned trainer from <a href="my_profile.php">My Profile</a>.</p>
+</div>
+<?php endif; ?>
 
 <?php require_once '../includes/footer.php'; ?>

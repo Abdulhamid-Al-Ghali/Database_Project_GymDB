@@ -1,22 +1,28 @@
 <?php
 // Database configuration for SQL Server
-$serverName = "localhost"; // Change to your SQL Server instance (e.g., "localhost\SQLEXPRESS")
+$serverName = ".\\SQLEXPRESS";  // Local SQL Server Express instance
 $database = "GymDB";
 
-// Using SQL Server Authentication
-$username = "sa";       // Change to your SQL Server username
-$password = "your_password"; // Change to your SQL Server password
-
+// Using Windows Authentication (no username/password needed)
 $connectionOptions = array(
     "Database" => $database,
-    "Uid" => $username,
-    "PWD" => $password,
-    "TrustServerCertificate" => true
+    "TrustServerCertificate" => true,
+    "CharacterSet" => "UTF-8"
 );
 
+// Global connection (for legacy pages)
 $conn = sqlsrv_connect($serverName, $connectionOptions);
 
 if ($conn === false) {
-    die("Connection failed: " . print_r(sqlsrv_errors(), true));
+    $errors = sqlsrv_errors();
+    $errorMsg = "Could not connect to the database. Make sure SQL Server is running.";
+    // Uncomment for debugging:
+    // $errorMsg = print_r($errors, true);
+}
+
+// Function wrapper for new pages
+function getConnection() {
+    global $conn;
+    return $conn;
 }
 ?>

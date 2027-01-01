@@ -2,19 +2,10 @@
 require_once '../includes/auth.php';
 requireRole(['GymAdmin', 'Receptionist']);
 require_once '../includes/config.php';
-require_once '../includes/header.php';
 
 // Handle Add Member form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'add') {
-    $params = [
-        [$_POST['member_id'], SQLSRV_PARAM_IN, null, SQLSRV_SQLTYPE_INT],
-        [$_POST['full_name']],
-        [$_POST['phone']],
-        [$_POST['join_date']],
-        [(float)$_POST['weight']],
-        [(float)$_POST['height']]
-    ];
-    $stmt = sqlsrv_query($conn, "EXEC sp_AddMember @MemberID=?, @FullName=?, @Phone=?, @JoinDate=?, @Weight=?, @Height=?", [
+    $stmt = sqlsrv_query($conn, "EXEC dbo.sp_AddMember @MemberID=?, @FullName=?, @Phone=?, @JoinDate=?, @Weight=?, @Height=?", [
         (int)$_POST['member_id'], $_POST['full_name'], $_POST['phone'], $_POST['join_date'], (float)$_POST['weight'], (float)$_POST['height']
     ]);
     if ($stmt === false) {
@@ -28,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 // Handle Delete
 if (isset($_GET['delete']) && getUserRole() === 'GymAdmin') {
     $delID = (int)$_GET['delete'];
-    $stmt = sqlsrv_query($conn, "EXEC sp_DeleteMember @MemberID=?", [$delID]);
+    $stmt = sqlsrv_query($conn, "EXEC dbo.sp_DeleteMember @MemberID=?", [$delID]);
     if ($stmt === false) {
         $errors = sqlsrv_errors();
         $error = $errors[0]['message'] ?? 'Unknown error';
@@ -39,7 +30,14 @@ if (isset($_GET['delete']) && getUserRole() === 'GymAdmin') {
 
 // Fetch all members
 $members = sqlsrv_query($conn, "SELECT MemberID, FullName, Phone, JoinDate, Weight, Height FROM Members ORDER BY MemberID");
+
+require_once '../includes/header.php';
 ?>
+
+<div class="page-header">
+    <h1>Members</h1>
+    <p>Register and manage gym members</p>
+</div>
 
 <?php if (isset($error)): ?>
     <div class="alert alert-error"><?= htmlspecialchars($error) ?></div>
@@ -108,7 +106,7 @@ $members = sqlsrv_query($conn, "SELECT MemberID, FullName, Phone, JoinDate, Weig
                 <td><?= $row['MemberID'] ?></td>
                 <td><?= htmlspecialchars($row['FullName']) ?></td>
                 <td><?= htmlspecialchars($row['Phone']) ?></td>
-                <td><?= $row['JoinDate']->format('Y-m-d') ?></td>
+                <td><?= $row['JoinDate'] instanceof DateTime ? $row['JoinDate']->format('Y-m-d') : $row['JoinDate'] ?></td>
                 <td><?= $row['Weight'] ?> kg</td>
                 <td><?= $row['Height'] ?> m</td>
                 <td>

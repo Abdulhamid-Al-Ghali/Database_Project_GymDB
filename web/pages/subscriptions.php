@@ -2,12 +2,11 @@
 require_once '../includes/auth.php';
 requireRole(['GymAdmin', 'Receptionist']);
 require_once '../includes/config.php';
-require_once '../includes/header.php';
 
 // Handle New Subscription
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     if ($_POST['action'] === 'add') {
-        $stmt = sqlsrv_query($conn, "EXEC sp_AddSubscription @MemberID=?, @PlanID=?, @StartDate=?", [
+        $stmt = sqlsrv_query($conn, "EXEC dbo.sp_AddSubscription @MemberID=?, @PlanID=?, @StartDate=?", [
             (int)$_POST['member_id'], (int)$_POST['plan_id'], $_POST['start_date']
         ]);
         if ($stmt === false) {
@@ -17,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $success = "Subscription created successfully.";
         }
     } elseif ($_POST['action'] === 'renew') {
-        $stmt = sqlsrv_query($conn, "EXEC sp_RenewSubscription @MemberID=?, @PlanID=?, @NewStartDate=?", [
+        $stmt = sqlsrv_query($conn, "EXEC dbo.sp_RenewSubscription @MemberID=?, @PlanID=?, @NewStartDate=?", [
             (int)$_POST['member_id'], (int)$_POST['plan_id'], $_POST['start_date']
         ]);
         if ($stmt === false) {
@@ -47,7 +46,14 @@ $subs = sqlsrv_query($conn, "
     JOIN MembershipPlans p ON s.PlanID = p.PlanID
     ORDER BY s.StartDate DESC
 ");
+
+require_once '../includes/header.php';
 ?>
+
+<div class="page-header">
+    <h1>Subscriptions</h1>
+    <p>Manage member subscription plans</p>
+</div>
 
 <?php if (isset($error)): ?>
     <div class="alert alert-error"><?= htmlspecialchars($error) ?></div>
@@ -133,8 +139,8 @@ $subs = sqlsrv_query($conn, "
                 <td><?= $row['SubscriptionID'] ?></td>
                 <td><?= htmlspecialchars($row['FullName']) ?> (#<?= $row['MemberID'] ?>)</td>
                 <td><?= htmlspecialchars($row['PlanName']) ?></td>
-                <td><?= $row['StartDate']->format('Y-m-d') ?></td>
-                <td><?= $row['EndDate'] ? $row['EndDate']->format('Y-m-d') : 'N/A' ?></td>
+                <td><?= $row['StartDate'] instanceof DateTime ? $row['StartDate']->format('Y-m-d') : $row['StartDate'] ?></td>
+                <td><?= $row['EndDate'] instanceof DateTime ? $row['EndDate']->format('Y-m-d') : ($row['EndDate'] ?? 'N/A') ?></td>
                 <td>
                     <span class="badge <?= $row['IsActive'] ? 'badge-success' : 'badge-danger' ?>">
                         <?= $row['IsActive'] ? 'Active' : 'Expired' ?>

@@ -10,14 +10,16 @@ if (isset($_SESSION['user_role'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GymDB - Login</title>
+    <title>Iron Pulse Gym — Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="login-wrapper">
-    <div class="login-card">
-        <h1>GymDB</h1>
-        <p class="subtitle">Gym Management System</p>
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="brand">Iron<span>Pulse</span></div>
+        <p class="tagline">Gym Management System</p>
 
         <?php if (isset($_GET['error'])): ?>
             <div class="alert alert-error"><?= htmlspecialchars($_GET['error']) ?></div>
@@ -38,15 +40,19 @@ if (isset($_SESSION['user_role'])) {
             <div class="form-group">
                 <label>Login as</label>
                 <select name="role" required>
-                    <option value="">-- Select Role --</option>
+                    <option value="">Select your role</option>
                     <option value="GymAdmin">Admin</option>
                     <option value="Receptionist">Receptionist</option>
                     <option value="TrainerRole">Trainer</option>
                     <option value="MemberRole">Member</option>
                 </select>
             </div>
-            <button type="submit" class="btn btn-primary">Login</button>
+            <button type="submit" class="btn btn-primary">Log in</button>
         </form>
+
+        <div class="auth-toggle">
+            Don't have an account? <a href="pages/signup.php">Sign up</a>
+        </div>
     </div>
 </div>
 </body>

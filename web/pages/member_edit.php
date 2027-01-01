@@ -11,7 +11,7 @@ $id = (int)$_GET['id'];
 
 // Handle update
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $stmt = sqlsrv_query($conn, "EXEC sp_UpdateMember @MemberID=?, @FullName=?, @Phone=?, @Weight=?, @Height=?", [
+    $stmt = sqlsrv_query($conn, "EXEC dbo.sp_UpdateMember @MemberID=?, @FullName=?, @Phone=?, @Weight=?, @Height=?", [
         $id, $_POST['full_name'], $_POST['phone'], (float)$_POST['weight'], (float)$_POST['height']
     ]);
     if ($stmt === false) {
@@ -33,6 +33,11 @@ if (!$member) {
 
 require_once '../includes/header.php';
 ?>
+
+<div class="page-header">
+    <h1>Edit Member</h1>
+    <p>Update member information</p>
+</div>
 
 <?php if (isset($error)): ?>
     <div class="alert alert-error"><?= htmlspecialchars($error) ?></div>

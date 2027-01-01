@@ -2,15 +2,15 @@
 require_once '../includes/auth.php';
 requireRole(['GymAdmin', 'Receptionist', 'MemberRole']);
 require_once '../includes/config.php';
-require_once '../includes/header.php';
 
 $role = getUserRole();
+$conn = getConnection();
 
 // Handle Assign
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     if ($_POST['action'] === 'assign') {
-        $memberID = ($role === 'MemberRole') ? getUserId() : (int)$_POST['member_id'];
-        $stmt = sqlsrv_query($conn, "EXEC sp_AssignTrainer @MemberID=?, @TrainerID=?", [
+        $memberID = ($role === 'MemberRole') ? getUserID() : (int)$_POST['member_id'];
+        $stmt = sqlsrv_query($conn, "EXEC dbo.sp_AssignTrainer @MemberID=?, @TrainerID=?", [
             $memberID, (int)$_POST['trainer_id']
         ]);
         if ($stmt === false) {
@@ -20,8 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $success = "Trainer assigned successfully.";
         }
     } elseif ($_POST['action'] === 'unassign') {
-        $memberID = ($role === 'MemberRole') ? getUserId() : (int)$_POST['member_id'];
-        $stmt = sqlsrv_query($conn, "EXEC sp_UnassignTrainer @MemberID=?, @TrainerID=?", [
+        $memberID = ($role === 'MemberRole') ? getUserID() : (int)$_POST['member_id'];
+        $stmt = sqlsrv_query($conn, "EXEC dbo.sp_UnassignTrainer @MemberID=?, @TrainerID=?", [
             $memberID, (int)$_POST['trainer_id']
         ]);
         if ($stmt === false) {
@@ -33,33 +33,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     }
 }
 
-// Get available trainers
-$trainers = sqlsrv_query($conn, "SELECT TrainerID, FullName, Specialization FROM Trainers ORDER BY FullName");
+// Get available trainers (CORRECT column names: TrainerName, Specialty)
+$trainersStmt = sqlsrv_query($conn, "SELECT TrainerID, TrainerName, Specialty FROM Trainers ORDER BY TrainerName");
 $trainerList = [];
-while ($t = sqlsrv_fetch_array($trainers, SQLSRV_FETCH_ASSOC)) {
+while ($t = sqlsrv_fetch_array($trainersStmt, SQLSRV_FETCH_ASSOC)) {
     $trainerList[] = $t;
 }
 
 // Get current assignments
 if ($role === 'MemberRole') {
     $assignments = sqlsrv_query($conn, "
-        SELECT mt.MemberID, m.FullName AS MemberName, mt.TrainerID, t.FullName AS TrainerName, t.Specialization
+        SELECT mt.MemberID, m.FullName AS MemberName, mt.TrainerID, t.TrainerName, t.Specialty
         FROM MemberTrainer mt
         JOIN Members m ON mt.MemberID = m.MemberID
         JOIN Trainers t ON mt.TrainerID = t.TrainerID
         WHERE mt.MemberID = ?
-        ORDER BY t.FullName
-    ", [getUserId()]);
+        ORDER BY t.TrainerName
+    ", [getUserID()]);
 } else {
     $assignments = sqlsrv_query($conn, "
-        SELECT mt.MemberID, m.FullName AS MemberName, mt.TrainerID, t.FullName AS TrainerName, t.Specialization
+        SELECT mt.MemberID, m.FullName AS MemberName, mt.TrainerID, t.TrainerName, t.Specialty
         FROM MemberTrainer mt
         JOIN Members m ON mt.MemberID = m.MemberID
         JOIN Trainers t ON mt.TrainerID = t.TrainerID
-        ORDER BY m.FullName, t.FullName
+        ORDER BY m.FullName, t.TrainerName
     ");
 }
+
+require_once '../includes/header.php';
 ?>
+
+<div class="page-header">
+    <h1><?= $role === 'MemberRole' ? 'Pick a Trainer' : 'Assign Trainer' ?></h1>
+    <p><?= $role === 'MemberRole' ? 'Choose a trainer to work with' : 'Assign trainers to members' ?></p>
+</div>
 
 <?php if (isset($error)): ?>
     <div class="alert alert-error"><?= htmlspecialchars($error) ?></div>
@@ -68,7 +75,6 @@ if ($role === 'MemberRole') {
     <div class="alert alert-success"><?= htmlspecialchars($success) ?></div>
 <?php endif; ?>
 
-<!-- Assign Trainer -->
 <div class="card">
     <h2><?= $role === 'MemberRole' ? 'Pick a Trainer' : 'Assign Trainer to Member' ?></h2>
     <form method="POST">
@@ -83,18 +89,17 @@ if ($role === 'MemberRole') {
             <div class="form-group">
                 <label>Trainer</label>
                 <select name="trainer_id" required>
-                    <option value="">-- Select Trainer --</option>
+                    <option value="">Select a trainer</option>
                     <?php foreach ($trainerList as $t): ?>
-                        <option value="<?= $t['TrainerID'] ?>"><?= htmlspecialchars($t['FullName']) ?> (<?= htmlspecialchars($t['Specialization']) ?>)</option>
+                        <option value="<?= $t['TrainerID'] ?>"><?= htmlspecialchars($t['TrainerName']) ?> — <?= htmlspecialchars($t['Specialty']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
         </div>
-        <button type="submit" class="btn btn-primary">Assign Trainer</button>
+        <button type="submit" class="btn btn-primary" style="margin-top:8px;">Assign Trainer</button>
     </form>
 </div>
 
-<!-- Current Assignments -->
 <div class="card">
     <h2><?= $role === 'MemberRole' ? 'My Trainers' : 'All Assignments' ?></h2>
     <table>
@@ -106,11 +111,12 @@ if ($role === 'MemberRole') {
                 <?php endif; ?>
                 <th>Trainer ID</th>
                 <th>Trainer</th>
-                <th>Specialization</th>
+                <th>Specialty</th>
                 <th>Action</th>
             </tr>
         </thead>
         <tbody>
+            <?php if ($assignments): ?>
             <?php while ($row = sqlsrv_fetch_array($assignments, SQLSRV_FETCH_ASSOC)): ?>
             <tr>
                 <?php if ($role !== 'MemberRole'): ?>
@@ -119,7 +125,7 @@ if ($role === 'MemberRole') {
                 <?php endif; ?>
                 <td><?= $row['TrainerID'] ?></td>
                 <td><?= htmlspecialchars($row['TrainerName']) ?></td>
-                <td><?= htmlspecialchars($row['Specialization']) ?></td>
+                <td><?= htmlspecialchars($row['Specialty']) ?></td>
                 <td>
                     <form method="POST" style="display:inline;">
                         <input type="hidden" name="action" value="unassign">
@@ -132,6 +138,7 @@ if ($role === 'MemberRole') {
                 </td>
             </tr>
             <?php endwhile; ?>
+            <?php endif; ?>
         </tbody>
     </table>
 </div>
