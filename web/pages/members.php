@@ -5,24 +5,38 @@ require_once '../includes/config.php';
 
 // Handle Add Member form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'add') {
+    $memberID = (int)$_POST['member_id'];
+    $fullName = $_POST['full_name'];
     $stmt = sqlsrv_query($conn, "EXEC dbo.sp_AddMember @MemberID=?, @FullName=?, @Phone=?, @JoinDate=?, @Weight=?, @Height=?", [
-        (int)$_POST['member_id'], $_POST['full_name'], $_POST['phone'], $_POST['join_date'], (float)$_POST['weight'], (float)$_POST['height']
+        $memberID, $fullName, $_POST['phone'], $_POST['join_date'], (float)$_POST['weight'], (float)$_POST['height']
     ]);
     if ($stmt === false) {
         $error = getSqlError();
     } else {
-        $success = "Member added successfully.";
+        // Auto-create a login account for this member
+        $username = strtolower(trim($fullName));
+        $password = strtolower(trim($fullName)) . '123';
+        $userStmt = sqlsrv_query($conn, "EXEC dbo.sp_RegisterUser @Username=?, @Password=?, @FullName=?, @Role='MemberRole', @LinkedID=?", [
+            $username, $password, $fullName, $memberID
+        ]);
+        if ($userStmt !== false) {
+            $success = "Member added. Login: username <strong>" . htmlspecialchars($username) . "</strong>, password <strong>" . htmlspecialchars($password) . "</strong>";
+        } else {
+            $success = "Member added, but login account could not be created: " . getSqlError();
+        }
     }
 }
 
 // Handle Delete
 if (isset($_GET['delete']) && getUserRole() === 'GymAdmin') {
     $delID = (int)$_GET['delete'];
+    // Also remove their login account
+    sqlsrv_query($conn, "DELETE FROM Users WHERE LinkedID = ? AND Role = 'MemberRole'", [$delID]);
     $stmt = sqlsrv_query($conn, "EXEC dbo.sp_DeleteMember @MemberID=?", [$delID]);
     if ($stmt === false) {
         $error = getSqlError();
     } else {
-        $success = "Member deleted successfully.";
+        $success = "Member and their login account deleted.";
     }
 }
 

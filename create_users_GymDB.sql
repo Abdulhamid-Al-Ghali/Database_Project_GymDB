@@ -17,52 +17,58 @@ BEGIN
 END;
 GO
 
--- Insert default admin account (password: admin123)
--- Using plain text for demo purposes; in production use hashed passwords
+-- ============================================================
+-- Admin & receptionist accounts
+-- ============================================================
 IF NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'admin')
-BEGIN
     INSERT INTO Users (Username, PasswordHash, FullName, Role)
     VALUES ('admin', 'admin123', 'Administrator', 'GymAdmin');
-END;
 GO
 
--- Insert demo accounts matching existing data
 IF NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'receptionist')
-BEGIN
     INSERT INTO Users (Username, PasswordHash, FullName, Role)
     VALUES ('receptionist', 'recep123', 'Front Desk', 'Receptionist');
-END;
 GO
 
-IF NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'trainer1')
-BEGIN
-    INSERT INTO Users (Username, PasswordHash, FullName, Role, LinkedID)
-    VALUES ('trainer1', 'trainer123', 'Ahmad', 'TrainerRole', 1);
-END;
+-- ============================================================
+-- Auto-create accounts for ALL existing trainers
+-- Username = lowercase trainer name, Password = name + "123"
+-- ============================================================
+INSERT INTO Users (Username, PasswordHash, FullName, Role, LinkedID)
+SELECT
+    LOWER(t.TrainerName),              -- username: ahmad, hassan, etc.
+    LOWER(t.TrainerName) + '123',      -- password: ahmad123, hassan123, etc.
+    t.TrainerName,
+    'TrainerRole',
+    t.TrainerID
+FROM Trainers t
+WHERE NOT EXISTS (
+    SELECT 1 FROM Users u
+    WHERE u.LinkedID = t.TrainerID AND u.Role = 'TrainerRole'
+);
 GO
 
-IF NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'trainer2')
-BEGIN
-    INSERT INTO Users (Username, PasswordHash, FullName, Role, LinkedID)
-    VALUES ('trainer2', 'trainer123', 'Hassan', 'TrainerRole', 2);
-END;
+-- ============================================================
+-- Auto-create accounts for ALL existing members
+-- Username = lowercase member name, Password = name + "123"
+-- ============================================================
+INSERT INTO Users (Username, PasswordHash, FullName, Role, LinkedID)
+SELECT
+    LOWER(m.FullName),                 -- username: bassel, ali, sara, etc.
+    LOWER(m.FullName) + '123',         -- password: bassel123, ali123, sara123, etc.
+    m.FullName,
+    'MemberRole',
+    m.MemberID
+FROM Members m
+WHERE NOT EXISTS (
+    SELECT 1 FROM Users u
+    WHERE u.LinkedID = m.MemberID AND u.Role = 'MemberRole'
+);
 GO
 
-IF NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'member1')
-BEGIN
-    INSERT INTO Users (Username, PasswordHash, FullName, Role, LinkedID)
-    VALUES ('member1', 'member123', 'Bassel', 'MemberRole', 1);
-END;
-GO
-
-IF NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'member2')
-BEGIN
-    INSERT INTO Users (Username, PasswordHash, FullName, Role, LinkedID)
-    VALUES ('member2', 'member123', 'Ali', 'MemberRole', 2);
-END;
-GO
-
+-- ============================================================
 -- Stored procedure for user registration
+-- ============================================================
 IF OBJECT_ID('sp_RegisterUser', 'P') IS NOT NULL DROP PROCEDURE sp_RegisterUser;
 GO
 
